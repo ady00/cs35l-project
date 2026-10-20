@@ -1,4 +1,7 @@
 import { useState } from 'react'
+
+import Leaderboard from './Leaderboard'
+
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
@@ -17,6 +20,10 @@ function App() {
             welcome to bruin geoguessr
           </p>
         </div>
+
+        {/* 2. Render the leaderboard component here */}
+        <Leaderboard />
+        
         <button
           type="button"
           className="counter"
