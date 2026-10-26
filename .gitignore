@@ -1,5 +1,6 @@
 .env.local
 .env.prod
+.env
 server/package-lock.json
 package-lock.json
 node_modules
