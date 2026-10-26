@@ -1,13 +1,12 @@
 require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') }); // fancy way of finding .env
-const express = require("express");
-const cors = require("cors");
-const { pool } = require('./db');
+const express = require('express');
+const cors = require('cors');
 const cookieParser = require('cookie-parser');
-const leaderboardRouter = require("./routes/leaderboard");
-const authRouter = require("./routes/auth");
+const { supabase } = require('./supabase');
+const leaderboardRouter = require('./routes/leaderboard');
+const authRouter = require('./routes/auth');
 
-console.log("are we loaded? ", Boolean(process.env.DATABASE_URL))
-
+console.log("are we loaded? ", Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY))
 
 const app = express();
 app.use(cors());
@@ -15,8 +14,18 @@ app.use(express.json());
 app.use(cookieParser());
 
 app.get('/health', async (req, res) => {
-  const { rows } = await pool.query('select now() as db_time');
-  res.json({time: rows[0], message: "The backend is alive"});
+  try {
+    const { count, error } = await supabase
+      .from('users')
+      .select('*', { count: 'exact', head: true });
+
+      res.json({ message: 'The backend is alive', users: count });
+
+    if (error) throw error;
+  } catch (error) {
+    console.log(error);
+    res.status(501).send("server error!")
+  }
 });
 
 app.use("/api/leaderboard", leaderboardRouter);
