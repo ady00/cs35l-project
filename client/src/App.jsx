@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import Leaderboard from './Leaderboard'
+import Login from './Login'
 
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
@@ -23,6 +24,9 @@ function App() {
 
         {/* 2. Render the leaderboard component here */}
         <Leaderboard />
+
+        <Login />
+
         
         <button
           type="button"

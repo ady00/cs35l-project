@@ -5,7 +5,7 @@ function Leaderboard() {
   const [data, setData] = useState([]);
 
   useEffect(() => {
-    fetch('http://localhost:8000/api/leaderboard')
+    fetch('http://localhost:3001/api/leaderboard')
       .then(res => res.json())
       .then(data => setData(data));
   }, []);

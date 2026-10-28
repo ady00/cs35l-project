@@ -9,7 +9,10 @@ const authRouter = require('./routes/auth');
 console.log("are we loaded? ", Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY))
 
 const app = express();
-app.use(cors());
+app.use(cors({
+  origin: 'http://localhost:5173',
+  credentials: true,
+}));
 app.use(express.json());
 app.use(cookieParser());
 
@@ -31,6 +34,6 @@ app.get('/health', async (req, res) => {
 app.use("/api/leaderboard", leaderboardRouter);
 app.use("/api/auth", authRouter);
 
-app.listen(3000, () => {
-    console.log("now listening on port 3000");
+app.listen(3001, () => {
+    console.log("now listening on port 3001");
 });

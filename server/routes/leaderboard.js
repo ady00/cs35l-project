@@ -1,6 +1,7 @@
 // server/leaderboard.js
 const express = require('express');
 const router = express.Router();
+const { requireAuth } = require('../middleware/requireAuth');
 
 let scores = [
   { id: 1, username: "Player1", score: 500 }
@@ -12,7 +13,7 @@ router.get('/', (req, res) => {
 });
 
 // POST: Add a new score
-router.post('/', (req, res) => {
+router.post('/', requireAuth, (req, res) => {
   const { username, score } = req.body;
   scores.push({ id: Date.now(), username, score });
   res.json(scores);
