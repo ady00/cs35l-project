@@ -1,20 +1,40 @@
 // server/routes/search.js
 const express = require('express');
 const router = express.Router();
+const { supabase } = require('../supabase');
+const { requireAuth } = require("../middleware/requireAuth");
 
-let leaderboard = [
-    {username: "Advay12", score: 67}, 
-    {username: "TobiasD", score: 40}
-];
+router.get('/leaderboard/:username', requireAuth, async (req, res) => {
+    const {username} = req.params;
 
-router.get('/leaderboard/:username', (req, res) => {
-    const usernameSearch = req.params.username;
-    const match = leaderboard.find( player => player.username === usernameSearch);
-    if (!match) {
-        res.json("User not found.");
-    } else {
-        res.json(`Username: ${match.username} | Score: ${match.score}`);
+    if(!username) return res.status(400).send('Username required');
+
+    try{
+        const {data, error} = await supabase
+        .from('users')
+        .select('id, username')
+        .eq('username', username)
+        .maybeSingle(); 
+
+        if(error) throw error; 
+        if(!data) return res.status(404).send('Username does not exist'); 
+
+        // once the game/scores table exists, query it with data.id
+        // const { data: scoreRow, error: scoreError } = await supabase
+        //     .from('scores')
+        //     .select('score')
+        //     .eq('user_id', data.id)
+        //     .maybeSingle();
+        // if (scoreError) throw scoreError;
+
+        //need game table/data for id.score to be implemented (null for now)
+        res.status(200).json({ message: `User: ${data.username}`, username: data.username, score: null});
+
+    }catch (error) {
+        console.error(error); 
+        res.status(500).send('Server error'); 
     }
+
 });
 
 module.exports = router;
