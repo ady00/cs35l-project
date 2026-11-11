@@ -93,7 +93,7 @@ router.post('/signup', async (req, res) => {
 });
 
 router.get('/me', requireAuth, (req, res) => {
-  res.json({ username: req.user.username });
+  res.json({ username: req.user.username, id: req.user.id });
 });
 
 module.exports = router;
