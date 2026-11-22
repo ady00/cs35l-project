@@ -1,0 +1,112 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { APIProvider, Map, AdvancedMarker, useMapsLibrary } from '@vis.gl/react-google-maps'
+
+const UCLA_CENTER = { lat: 34.0708, lng: -118.4465 };
+const API = 'http://localhost:3001/api/games';
+const UCLA_BOUNDS = { north: 34.079, south: 34.063, east: -118.436, west: -118.457 };
+
+function StreetView({ panoId }) {
+  const ref = useRef(null)
+  const sv = useMapsLibrary('streetView')   // null until Google's script loads
+
+  useEffect(() => {
+    if (!sv || !ref.current) return
+    new sv.StreetViewPanorama(ref.current, {
+      pano: panoId,    
+      addressControl: false, 
+      showRoadLabels: false,
+      fullscreenControl: false,
+    })
+  }, [sv, panoId])
+
+  return <div ref={ref} style={{ width: '100%', height: 450 }} />
+}
+
+
+const GamePlayer = () => {
+  const [game, setGame] = useState(null);
+  const [guess, setGuess] = useState(null);
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const start = async () => {
+    setError('')
+    setLoading(true)
+    try {
+      const res = await fetch(API, { method: 'POST', credentials: 'include' })
+      if (!res.ok) throw new Error(await res.text())
+      setGame(await res.json())
+      setGuess(null)
+      setResult(null)
+    } catch (err) {
+      setError(err.message)
+    } finally { //
+      setLoading(false);
+    }
+  }
+
+  const submitGuess = async () => {
+    setError('');
+    setLoading(true);
+
+    try {
+      const res = await fetch(`${API}/${game.gameId}/guess`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(guess),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      setResult(await res.json());
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <APIProvider apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}>
+      {!game ? (
+        <button onClick={start} disabled={loading}>
+          {loading ? 'Finding spot to play ...' : 'Start game'}
+        </button>
+      ) : (
+        <div>
+          <StreetView panoId={game.panoId} />
+
+          <Map
+            style={{ width: '100%', maxWidth: 500, height: 300 }}
+            mapId="DEMO_MAP_ID"
+            defaultCenter={UCLA_CENTER}
+            defaultZoom={15}
+            restriction={{ latLngBounds: UCLA_BOUNDS }}
+            disableDefaultUI
+            clickableIcons={false} 
+           onClick={e => {
+              if (!result) setGuess(e.detail.latLng) // i.e if not finished then set guess
+            }}
+          >
+            {guess && <AdvancedMarker position={guess} />}
+            {result && <AdvancedMarker position={result.actual} />}
+          </Map>
+
+          {!result ? (
+            <button onClick={submitGuess} disabled={!guess || loading}>
+              {guess ? 'Guess' : 'Click the map to place your guess'}
+            </button>
+          ) : (
+            <div>
+              <p>{Math.round(result.distanceKm * 1000)} m away: {result.score} points</p>
+              <button onClick={start} disabled={loading}>Play again</button>
+            </div>
+          )}
+        </div>
+      )}
+      {error && <p style={{ color: 'red' }}>{error}</p>}
+    </APIProvider>
+  )
+}
+
+export default GamePlayer

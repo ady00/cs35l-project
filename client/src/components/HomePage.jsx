@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate } from "react-router-dom";
 import Leaderboard from './Leaderboard'
 import Logout from './Logout'
+import GamePlayer from './GamePlayer';
 
 const HomePage = () => {
     const [loggedIn, setLoggedIn] = useState("loading");
@@ -46,6 +47,9 @@ const HomePage = () => {
             <p>You have successfully authenticated.</p>
             <p>username: {data.username}</p>
             <p>user id: {data.id}</p>
+
+            <br></br>
+            <GamePlayer />
 
             <Leaderboard />
             <Logout />

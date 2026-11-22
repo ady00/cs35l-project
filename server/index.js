@@ -5,6 +5,8 @@ const cookieParser = require('cookie-parser');
 const { supabase } = require('./supabase');
 const leaderboardRouter = require('./routes/leaderboard');
 const authRouter = require('./routes/auth');
+const gameRouter = require('./routes/games');
+
 
 console.log("are we loaded? ", Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY))
 
@@ -33,6 +35,8 @@ app.get('/health', async (req, res) => {
 
 app.use("/api/leaderboard", leaderboardRouter);
 app.use("/api/auth", authRouter);
+app.use("/api/games", gameRouter);
+
 
 app.listen(3001, () => {
     console.log("now listening on port 3001");
