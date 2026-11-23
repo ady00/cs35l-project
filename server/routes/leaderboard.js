@@ -4,7 +4,7 @@ const router = express.Router();
 const { requireAuth } = require('../middleware/requireAuth');
 
 let scores = [
-  { id: 1, username: "Player1", score: 500 }
+  { id: 1, username: "Player1", score: 500 } // TODO: UPDATE THIS TO USE SUPABASE.
 ];
 
 // GET: Send scores
