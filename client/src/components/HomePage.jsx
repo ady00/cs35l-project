@@ -51,7 +51,6 @@ const HomePage = () => {
             <br></br>
             <GamePlayer />
 
-            <Leaderboard />
             <Logout />
             
         </div>
