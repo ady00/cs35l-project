@@ -145,11 +145,11 @@ function haversineKm(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-async function findPano({ lat, lng }) {
+async function findPano({ lat, lng }, radius = 50) {
   const url = new URL('https://maps.googleapis.com/maps/api/streetview/metadata');
   url.search = new URLSearchParams({
     location: `${lat},${lng}`,
-    radius: '50', // in meters
+    radius: String(radius), // in meters
     source: 'outdoor',
     key: process.env.GOOGLE_MAPS_API_KEY,
   });
@@ -164,6 +164,43 @@ async function findPano({ lat, lng }) {
   if (data.status === 'ZERO_RESULTS' || data.status === 'NOT_FOUND') return null; 
   throw new Error(`Street View metadata: ${data.status} ${data.error_message ?? ''}`); // bad key, quota, etc.
 }
+
+function dailyRng(date) {
+  // FNV-1a hash: turns "2026-11-28" into a 32-bit number
+  let seed = 2166136261;
+  for (const ch of date) {
+    seed ^= ch.charCodeAt(0);
+    seed = Math.imul(seed, 16777619);
+  }
+
+  // mulberry32: random number based on the date. 
+  return function rand() {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const todayPT = () =>
+  new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' }); // use PST time
+let daily = {date: null, pano: null};
+
+async function getDailyPano(date) {
+  if (daily.date === date) return daily.pano;
+  else {
+    const dailyRand = dailyRng(date);
+    let pano = null;
+    for (let i = 0; i < 30 && !pano; ++i) {
+      pano = await findPano(getRandomCoordinate(mapBounds, dailyRand)); // use custom dialyRand function
+    }
+    if (!pano) throw new Error(`no pano found for ${date} D:`);
+    daily = {date, pano};
+    return pano;
+  }
+}
+
+
 
 // start a new game
 router.post('/', requireAuth, async (req, res) => {
@@ -191,7 +228,48 @@ router.post('/', requireAuth, async (req, res) => {
   }
 });
 
-function getRandomCoordinate(mapBounds) {
+router.post('/daily', requireAuth, async (req, res) => {
+  try {
+    const date = todayPT();
+    let pano = await getDailyPano(date); // calls up to 30 times
+
+    if (!pano) return res.status(503).send('No Street View found for today, try again');
+
+    let { data: loc, error } = await supabase
+      .from('locations').select('id').eq('pano_id', pano.pano_id).maybeSingle();
+    
+    if (error) throw error;
+    if (!loc) {
+      ({ data: loc, error } = await supabase
+        .from('locations').insert(pano).select('id').single());
+      if (error) throw error;
+    }
+
+    // has this user already played today?
+    const { data: existing, error: exErr } = await supabase
+      .from('games').select('id, status')
+      .eq('user_id', req.user.id).eq('location_id', loc.id).eq('play_date', date)
+      .maybeSingle();
+    if (exErr) throw exErr;
+    if (existing?.status === 'completed')
+      return res.status(409).send('Already played today, come back tomorrow');
+    if (existing)                                   // started but not finished, e.g. after a refresh
+      return res.json({ gameId: existing.id, panoId: pano.pano_id });
+
+    const { data: game, error: gErr } = await supabase
+      .from('games')
+      .insert({ user_id: req.user.id, location_id: loc.id, play_date: date })
+      .select('id').single();
+    if (gErr) throw gErr;
+
+    res.status(201).json({ gameId: game.id, panoId: pano.pano_id });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Server error');
+  }
+});
+
+function getRandomCoordinate(mapBounds, rand = Math.random) { // setting default rand
   const ring = mapBounds.features[0].geometry.coordinates[0];
   // picks a loc inside the UCLA map
 
@@ -224,8 +302,8 @@ function getRandomCoordinate(mapBounds) {
 
   // Generate random points until one falls inside
   for (let attempt = 0; attempt < 10000; attempt++) { // hopefully this works :D
-    const lng = minLng + Math.random() * (maxLng - minLng);
-    const lat = minLat + Math.random() * (maxLat - minLat);
+    const lng = minLng + rand() * (maxLng - minLng);
+    const lat = minLat + rand() * (maxLat - minLat);
 
     if (isInsidePolygon(lng, lat)) {
       return {
