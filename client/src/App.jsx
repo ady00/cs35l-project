@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import Leaderboard from './components/Leaderboard'
+import LeaderboardPage from './components/LeaderboardPage'
 import Login from './components/Login'
 import HomePage from './components/HomePage'
 import Signup from './components/Signup'
@@ -19,12 +20,13 @@ function App() {
   return (
     <BrowserRouter>
       <nav>
-        <Link to="/">Login</Link> | <Link to="/home">Home</Link>
+        <Link to="/">Login</Link> | <Link to="/home">Home</Link> | <Link to="/leaderboard">Leaderboard</Link>
       </nav>
 
       <Routes>
         <Route path="/" element={<LoginPage />} />
-        <Route path="/home" element={<HomePage />} />
+        <Route path="/home" element={<HomePage />} /> 
+        <Route path="/leaderboard" element={<LeaderboardPage />} />
       </Routes>
     </BrowserRouter>
   )
