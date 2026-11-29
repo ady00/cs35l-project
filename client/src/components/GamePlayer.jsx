@@ -29,14 +29,24 @@ const GamePlayer = () => {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [mode, setMode] = useState(null);  // practice, daily, or set to nothing
 
-  const start = async () => {
+
+  const start = async (newMode) => {
     setError('')
     setLoading(true)
     try {
-      const res = await fetch(API, { method: 'POST', credentials: 'include' })
+      let url = "";
+      if (newMode === 'daily') {
+        url = `${API}/daily`;
+      } else {
+        url = API;
+      }
+      const res = await fetch(url, { method: 'POST', credentials: 'include' })
+      
       if (!res.ok) throw new Error(await res.text())
       setGame(await res.json())
+      setMode(newMode);
       setGuess(null)
       setResult(null)
     } catch (err) {
@@ -44,6 +54,14 @@ const GamePlayer = () => {
     } finally { //
       setLoading(false);
     }
+  }
+
+  const backToMenu = () => {
+    setGame(null);
+    setMode(null);
+    setGuess(null);
+    setResult(null);
+    setError('');
   }
 
   const submitGuess = async () => {
@@ -69,11 +87,19 @@ const GamePlayer = () => {
   return (
     <APIProvider apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}>
       {!game ? (
-        <button onClick={start} disabled={loading}>
-          {loading ? 'Finding spot to play ...' : 'Start game'}
-        </button>
+        // GAME MENU
+        <div> 
+          <button onClick={() => start('daily')} disabled={loading} className = "mx-2">
+            {loading ? 'Loading…' : 'Daily challenge'}
+          </button>
+          <button onClick={() => start('practice')} disabled={loading} className = "mx-2">
+            {loading ? 'Loading…' : 'Practice'}
+          </button>
+        </div>
       ) : (
+        // PLAYING PART OF GAME (TODO: MAKE THIS LOOK NICER)
         <div>
+          <h2>{mode === 'daily' ? 'Daily Challenge' : 'Practice'}</h2>
           <StreetView panoId={game.panoId} />
 
           <Map
@@ -83,9 +109,9 @@ const GamePlayer = () => {
             defaultZoom={15}
             restriction={{ latLngBounds: UCLA_BOUNDS }}
             disableDefaultUI
-            clickableIcons={false} 
-           onClick={e => {
-              if (!result) setGuess(e.detail.latLng) // i.e if not finished then set guess
+            clickableIcons={false}
+            onClick={e => {
+              if (!result) setGuess(e.detail.latLng)
             }}
           >
             {guess && <AdvancedMarker position={guess} />}
@@ -99,7 +125,15 @@ const GamePlayer = () => {
           ) : (
             <div>
               <p>{Math.round(result.distanceKm * 1000)} m away: {result.score} points</p>
-              <button onClick={start} disabled={loading}>Play again</button>
+              {mode === 'daily' ? (
+                <>
+                  <p>That's today's challenge done. Come back tomorrow!</p>
+                  <button onClick={() => start('practice')} disabled={loading}>Practice instead</button>
+                </>
+              ) : (
+                <button onClick={() => start('practice')} disabled={loading}>Play again</button>
+              )}
+              <button onClick={backToMenu}>Menu</button>
             </div>
           )}
         </div>
