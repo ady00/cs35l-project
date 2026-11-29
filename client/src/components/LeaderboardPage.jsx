@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from "react-router-dom";
 import Leaderboard from './Leaderboard'
+import Search from './Search'
 import Logout from './Logout'
 
 
@@ -50,6 +51,7 @@ const LeaderboardPage = () => {
 
             <br></br>
             <Leaderboard />
+            <Search />
             <Logout />
             
         </div>

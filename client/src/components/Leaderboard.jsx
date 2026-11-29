@@ -1,55 +1,57 @@
-// client/src/Leaderboard.jsx
 import { useEffect, useState } from 'react';
 
 function Leaderboard() {
-  const [data, setData] = useState([]);
-  const [searchInput, setSearchInput] = useState('');
-  const [activeQuery, setActiveQuery] = useState('');
+  const [entries, setEntries] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    fetch('http://localhost:3001/api/leaderboard')
-      .then(res => res.json())
-      .then(data => setData(data));
+    const fetchLeaderboard = async () => {
+      try {
+        const res = await fetch('http://localhost:3001/api/leaderboard', {
+          credentials: 'include',
+        });
+        if (!res.ok) throw new Error('Failed to fetch leaderboard');
+        const data = await res.json();
+        setEntries(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchLeaderboard();
   }, []);
 
-  const handleSearch = (event) => {
-    event.preventDefault(); // Prevents page reload on form submit
-    setActiveQuery(searchInput.trim());
-  };
-
-  const handleClear = () => {
-    setSearchInput('');
-    setActiveQuery('');
-  };
-
-  // filter usernames 
-  const filteredData = data.filter(item =>
-    item.username.toLowerCase().includes(activeQuery.toLowerCase())
-  );
+  if (loading) return <p>Loading leaderboard...</p>;
+  if (error) return <p>Error: {error}</p>;
 
   return (
     <div>
       <h2>Leaderboard</h2>
 
-      <form onSubmit={handleSearch}>
-        <input
-          type="text"
-          placeholder="Search username..."
-          value={searchInput}
-          onChange={(event) => setSearchInput(event.target.value)}
-        />
-        <button type="submit">Search</button>
-        {activeQuery && (
-          <button type="button" onClick={handleClear}>Clear</button>
-        )}
-      </form>
-
-      {filteredData.length > 0 ? (
-        filteredData.map(item => (
-          <p key={item.id}>{item.username}: {item.score}</p>
-        ))
+      {entries.length === 0 ? (
+        <p>No scores yet.</p>
       ) : (
-        <p>No players found.</p>
+        <table style={{ margin: '0 auto', borderCollapse: 'collapse' }}>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Player</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            {entries.map((entry, index) => (
+              <tr key={entry.id}>
+                <td>#{index + 1}</td>
+                <td>{entry.username}</td>
+                <td>{entry.score}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </div>
   );
