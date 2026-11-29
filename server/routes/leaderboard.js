@@ -1,22 +1,37 @@
-// server/leaderboard.js
 const express = require('express');
 const router = express.Router();
-const { requireAuth } = require('../middleware/requireAuth');
+const { supabase } = require('../supabase');
 
-let scores = [
-  { id: 1, username: "Player1", score: 500 } // TODO: UPDATE THIS TO USE SUPABASE.
-];
+// GET: Overall leaderboard ranked by highest score
+router.get('/', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('games')
+      .select('id, user_id, score, users(username)')
+      .eq('status', 'completed')
+      .order('score', { ascending: false });
 
-// GET: Send scores
-router.get('/', (req, res) => {
-  res.json(scores);
-});
+    if (error) throw error;
 
-// POST: Add a new score
-router.post('/', requireAuth, (req, res) => {
-  const { username, score } = req.body;
-  scores.push({ id: Date.now(), username, score });
-  res.json(scores);
+    // Keep only each user's highest score
+    const bestByUser = new Map();
+
+    for (const game of data) {
+      if (game.score == null) continue;
+      if (!bestByUser.has(game.user_id)) {
+        bestByUser.set(game.user_id, {
+          id: game.id,
+          username: game.users?.username || 'Unknown',
+          score: game.score,
+        });
+      }
+    }
+
+    res.json(Array.from(bestByUser.values()));
+  } catch (err) {
+    console.error('Leaderboard error:', err);
+    res.status(500).json({ error: 'Failed to load leaderboard' });
+  }
 });
 
 module.exports = router;
