@@ -349,4 +349,6 @@ router.post('/:id/guess', requireAuth, async (req, res) => {
 
 
 
+router.getDailyPano = getDailyPano;
+router.todayPT = todayPT;
 module.exports = router;

@@ -44,13 +44,11 @@ const LeaderboardPage = () => {
 
     return (
         <div style={{ padding: "2rem", textAlign: "center" }}>
-            <h1>Welcome to the Leaderboard Page!</h1>
-            <p>You have successfully authenticated.</p>
-            <p>username: {data.username}</p>
-            <p>user id: {data.id}</p>
+            <h1>Daily Scores</h1>
 
             <br></br>
             <Leaderboard />
+            <br></br>
             <Search />
             <Logout />
             
