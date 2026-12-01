@@ -44,7 +44,7 @@ function Leaderboard() {
             </tr>
           </thead>
           <tbody>
-            {entries.map((entry, index) => (
+            {entries.slice(0, 10).map((entry, index) => ( // cuts off leaderbaord at top ten but makes sure search has access to all scores
               <tr key={entry.id}>
                 <td className="px-8 py-2">{index + 1}</td>
                 <td className="px-8 py-2">{entry.username}</td>

@@ -20,18 +20,23 @@ router.get('/', async (req, res) => {
 
     const { data, error } = await supabase
       .from('games')
-      .select('id, score, users(username)')
+      .select('id, score, started_at, guessed_at, users(username)')
       .eq('status', 'completed')
       .eq('play_date', date)
       .eq('location_id', loc.id)
-      .not('score', 'is', null)
-      .order('score', { ascending: false })
-      .limit(10);
+      .not('score', 'is', null);
 
     if (error) throw error;
+//first sorts by score then by time taken to guess if the score is the same
+    const sorted = data.sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      const timeA = new Date(a.guessed_at) - new Date(a.started_at);
+      const timeB = new Date(b.guessed_at) - new Date(b.started_at);
+      return timeA - timeB;
+    });
 
     res.json(
-      data.map((game) => ({
+      sorted.map((game) => ({
         id: game.id,
         username: game.users?.username || 'Unknown',
         score: game.score,
