@@ -1,33 +1,42 @@
 const express = require('express');
 const router = express.Router();
 const { supabase } = require('../supabase');
+const { getDailyPano, todayPT } = require('./games');
 
-// GET: Overall leaderboard ranked by highest score
+// GET: Today's daily challenge leaderboard
 router.get('/', async (req, res) => {
   try {
+    const date = todayPT();
+    const pano = await getDailyPano(date);
+
+    const { data: loc, error: locErr } = await supabase
+      .from('locations')
+      .select('id')
+      .eq('pano_id', pano.pano_id)
+      .maybeSingle();
+
+    if (locErr) throw locErr;
+    if (!loc) return res.json([]);
+
     const { data, error } = await supabase
       .from('games')
-      .select('id, user_id, score, users(username)')
+      .select('id, score, users(username)')
       .eq('status', 'completed')
-      .order('score', { ascending: false });
+      .eq('play_date', date)
+      .eq('location_id', loc.id)
+      .not('score', 'is', null)
+      .order('score', { ascending: false })
+      .limit(10);
 
     if (error) throw error;
 
-    // Keep only each user's highest score
-    const bestByUser = new Map();
-
-    for (const game of data) {
-      if (game.score == null) continue;
-      if (!bestByUser.has(game.user_id)) {
-        bestByUser.set(game.user_id, {
-          id: game.id,
-          username: game.users?.username || 'Unknown',
-          score: game.score,
-        });
-      }
-    }
-
-    res.json(Array.from(bestByUser.values()));
+    res.json(
+      data.map((game) => ({
+        id: game.id,
+        username: game.users?.username || 'Unknown',
+        score: game.score,
+      }))
+    );
   } catch (err) {
     console.error('Leaderboard error:', err);
     res.status(500).json({ error: 'Failed to load leaderboard' });

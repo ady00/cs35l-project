@@ -29,25 +29,26 @@ function Leaderboard() {
 
   return (
     <div>
-      <h2>Leaderboard</h2>
+      <h2>Today's Top Ten</h2>
 
       {entries.length === 0 ? (
         <p>No scores yet.</p>
       ) : (
-        <table style={{ margin: '0 auto', borderCollapse: 'collapse' }}>
+        
+        <table className="mx-auto text-left border-collapse">
           <thead>
             <tr>
-              <th>Rank</th>
-              <th>Player</th>
-              <th>Score</th>
+              <th className="px-8 py-2">Rank</th>
+              <th className="px-8 py-2">Player</th>
+              <th className="px-8 py-2 text-right">Score</th>
             </tr>
           </thead>
           <tbody>
             {entries.map((entry, index) => (
               <tr key={entry.id}>
-                <td>#{index + 1}</td>
-                <td>{entry.username}</td>
-                <td>{entry.score}</td>
+                <td className="px-8 py-2">{index + 1}</td>
+                <td className="px-8 py-2">{entry.username}</td>
+                <td className="px-8 py-2 text-right">{entry.score}</td>
               </tr>
             ))}
           </tbody>

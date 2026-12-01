@@ -43,10 +43,13 @@ const HomePage = () => {
 
     return (
         <div style={{ padding: "2rem", textAlign: "center" }}>
-            <h1>Welcome to the Home Page!</h1>
+            <h1>Welcome to UCLAGuessr!</h1>
             <p>You have successfully authenticated.</p>
             <p>username: {data.username}</p>
             <p>user id: {data.id}</p>
+            <br></br>
+            <h2>Practice your UCLA geography skills or </h2>
+            <h2>compete with others in the daily challenge!</h2>
 
             <br></br>
             <GamePlayer />
