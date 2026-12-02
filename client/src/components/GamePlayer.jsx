@@ -102,21 +102,27 @@ const GamePlayer = () => {
           <h2>{mode === 'daily' ? 'Daily Challenge' : 'Practice'}</h2>
           <StreetView panoId={game.panoId} />
 
-          <Map
-            style={{ width: '100%', maxWidth: 500, height: 300 }}
-            mapId="DEMO_MAP_ID"
-            defaultCenter={UCLA_CENTER}
-            defaultZoom={15}
-            restriction={{ latLngBounds: UCLA_BOUNDS }}
-            disableDefaultUI
-            clickableIcons={false}
-            onClick={e => {
-              if (!result) setGuess(e.detail.latLng)
-            }}
+          <div
+            role="group"
+            aria-label="Guess map"
+            style={{ width: '100%', maxWidth: 500, margin: '0 auto' }}
           >
-            {guess && <AdvancedMarker position={guess} />}
-            {result && <AdvancedMarker position={result.actual} />}
-          </Map>
+            <Map
+              style={{ width: '100%', height: 300 }}
+              mapId="DEMO_MAP_ID"
+              defaultCenter={UCLA_CENTER}
+              defaultZoom={15}
+              restriction={{ latLngBounds: UCLA_BOUNDS }}
+              disableDefaultUI
+              clickableIcons={false}
+              onClick={e => {
+                if (!result) setGuess(e.detail.latLng)
+              }}
+            >
+              {guess && <AdvancedMarker position={guess} />}
+              {result && <AdvancedMarker position={result.actual} />}
+            </Map>
+          </div>
 
           {!result ? (
             <button onClick={submitGuess} disabled={!guess || loading}>
