@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 
-const medals = ['🥇', '🥈', '🥉'];
-
 function Leaderboard() {
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -40,13 +38,9 @@ function Leaderboard() {
           <ol className="leaderboard-podium" aria-label="Top three players">
             {entries.slice(0, 3).map((entry, index) => (
               <li key={entry.id} className="podium-place" data-rank={index + 1}>
-                <span className="podium-medal" role="img" aria-label={`Rank ${index + 1}`}>
-                  {medals[index]}
-                </span>
-                <div className="podium-card">
-                  <strong>{entry.username}</strong>
-                  <span>{entry.score.toLocaleString()} pts</span>
-                </div>
+                <span className="podium-rank">#{index + 1}</span>
+                <span className="leaderboard-name">{entry.username}</span>
+                <span>{entry.score.toLocaleString()} pts</span>
               </li>
             ))}
           </ol>
@@ -56,7 +50,7 @@ function Leaderboard() {
               {entries.slice(3, 10).map((entry, index) => (
                 <li key={entry.id}>
                   <span>{index + 4}th</span>
-                  <strong>{entry.username}</strong>
+                  <span className="leaderboard-name">{entry.username}</span>
                   <span>{entry.score.toLocaleString()} pts</span>
                 </li>
               ))}
