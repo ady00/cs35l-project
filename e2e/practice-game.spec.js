@@ -1,7 +1,5 @@
 const { test, expect } = require('@playwright/test');
 
-const apiOrigin = 'http://localhost:3001';
-
 async function mockPracticeApi(page) {
   let submittedGuess;
   const corsHeaders = {
@@ -25,7 +23,7 @@ async function mockPracticeApi(page) {
     await route.fulfill({ status: 404 });
   });
 
-  await page.route(`${apiOrigin}/api/**`, async (route) => {
+  await page.route('**/api/games**', async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
 
