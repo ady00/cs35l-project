@@ -75,8 +75,9 @@ test('completes a practice game and displays its score and distance', async ({ p
   await mapsApiResponse;
 
   await expect(
-    page.getByRole('heading', { name: 'Welcome to UCLAGuessr practice-player!' }),
+    page.getByRole('heading', { name: 'Welcome to UCLAGuessr', exact: true }),
   ).toBeVisible();
+  await expect(page.getByText('Hi, practice-player!', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Practice' }).click();
 
   await expect(page.getByRole('heading', { name: 'Practice', exact: true })).toBeVisible();

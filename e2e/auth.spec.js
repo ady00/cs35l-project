@@ -118,8 +118,9 @@ test('successful signup opens the authenticated home page', async ({ page }) => 
   await signupForm.getByRole('button', { name: 'Create an Account' }).click();
 
   await expect(
-    page.getByRole('heading', { name: `Welcome to UCLAGuessr ${username}!` }),
+    page.getByRole('heading', { name: 'Welcome to UCLAGuessr', exact: true }),
   ).toBeVisible();
+  await expect(page.getByText(`Hi, ${username}!`, { exact: true })).toBeVisible();
 });
 
 test('successful login opens the authenticated home page', async ({ page }) => {
@@ -132,8 +133,9 @@ test('successful login opens the authenticated home page', async ({ page }) => {
   await loginForm.getByRole('button', { name: 'Sign In' }).click();
 
   await expect(
-    page.getByRole('heading', { name: 'Welcome to UCLAGuessr existing-user!' }),
+    page.getByRole('heading', { name: 'Welcome to UCLAGuessr', exact: true }),
   ).toBeVisible();
+  await expect(page.getByText('Hi, existing-user!', { exact: true })).toBeVisible();
 });
 
 for (const protectedPath of ['/home', '/leaderboard', '/profile']) {
