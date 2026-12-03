@@ -1,11 +1,17 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Logout from './Logout'
 
+function formatTime(milliseconds) {
+  return milliseconds == null ? 'Not available' : `${(milliseconds / 1000).toFixed(1)}s`;
+}
+
 function ProfilePage() {
-  const [username, setUsername] = useState('');
+  const [data, setData] = useState(null);
   const [stats, setStats] = useState({
     highestScore: null,
     todaysDailyScore: null,
+    highestScoreTime: null,
+    todaysDailyTime: null,
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -14,10 +20,10 @@ function ProfilePage() {
     const loadProfile = async () => {
       try {
         const [meRes, profileRes] = await Promise.all([
-          fetch('http://localhost:3001/api/auth/me', {
+          fetch('/api/auth/me', {
             credentials: 'include',
           }),
-          fetch('http://localhost:3001/api/profile', {
+          fetch('/api/profile', {
             credentials: 'include',
           }),
         ]);
@@ -28,11 +34,13 @@ function ProfilePage() {
 
         const meData = await meRes.json();
         const profileData = await profileRes.json();
+        setData(meData.user || meData);
 
-        setUsername(meData.username || meData.user?.username || 'Player');
         setStats({
-          highestScore: profileData.highestScore,
-          todaysDailyScore: profileData.todaysDailyScore,
+          highestScore: profileData.highestScore ?? null,
+          todaysDailyScore: profileData.todaysDailyScore ?? null,
+          highestScoreTime: profileData.highestScoreTime ?? null,
+          todaysDailyTime: profileData.todaysDailyTime ?? null,
         });
       } catch (err) {
         console.error(err);
@@ -54,27 +62,44 @@ function ProfilePage() {
   }
 
   return (
-    <div>
-      <h1>Welcome, {username}!</h1>
+    <main className="profile-page">
+      <header>
+        <h1>{data?.username}</h1>
+        <p className="profile-user-id">User ID: {data?.id}</p>
+      </header>
 
-      <div>
-        <h2>Your Stats</h2>
-        <p>
-          <strong>Today&apos;s Daily Score:</strong>{' '}
-          {stats.todaysDailyScore !== null
-            ? stats.todaysDailyScore
-            : 'Not played yet'}
-        </p>
-        <p>
-          <strong>Highest Score:</strong>{' '}
-          {stats.highestScore !== null
-            ? stats.highestScore
-            : 'No games played yet'}
-        </p>
+      <div className="profile-results">
+        <section aria-labelledby="profile-daily-heading">
+          <h2 id="profile-daily-heading">Today&apos;s daily</h2>
+          <dl>
+            <div>
+              <dt>Score</dt>
+              <dd>{stats.todaysDailyScore?.toLocaleString() ?? 'Not played yet'}</dd>
+            </div>
+            <div>
+              <dt>Time taken</dt>
+              <dd>{formatTime(stats.todaysDailyTime)}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section aria-labelledby="profile-best-heading">
+          <h2 id="profile-best-heading">Personal best</h2>
+          <dl>
+            <div>
+              <dt>Highest score</dt>
+              <dd>{stats.highestScore?.toLocaleString() ?? 'No games played yet'}</dd>
+            </div>
+            <div>
+              <dt>Time taken</dt>
+              <dd>{formatTime(stats.highestScoreTime)}</dd>
+            </div>
+          </dl>
+        </section>
       </div>
-      <br></br>
-        <Logout />
-    </div>
+
+      <Logout />
+    </main>
   );
 }
 

@@ -8,7 +8,7 @@ function Leaderboard() {
   useEffect(() => {
     const fetchLeaderboard = async () => {
       try {
-        const res = await fetch('http://localhost:3001/api/leaderboard', {
+        const res = await fetch('/api/leaderboard', {
           credentials: 'include',
         });
         if (!res.ok) throw new Error('Failed to fetch leaderboard');
@@ -28,33 +28,37 @@ function Leaderboard() {
   if (error) return <p>Error: {error}</p>;
 
   return (
-    <div>
+    <section className="daily-leaderboard">
       <h2>Today's Top Ten</h2>
 
       {entries.length === 0 ? (
         <p>No scores yet.</p>
       ) : (
-        
-        <table className="mx-auto text-left border-collapse">
-          <thead>
-            <tr>
-              <th className="px-8 py-2">Rank</th>
-              <th className="px-8 py-2">Player</th>
-              <th className="px-8 py-2 text-right">Score</th>
-            </tr>
-          </thead>
-          <tbody>
-            {entries.slice(0, 10).map((entry, index) => ( // cuts off leaderbaord at top ten but makes sure search has access to all scores
-              <tr key={entry.id}>
-                <td className="px-8 py-2">{index + 1}</td>
-                <td className="px-8 py-2">{entry.username}</td>
-                <td className="px-8 py-2 text-right">{entry.score}</td>
-              </tr>
+        <>
+          <ol className="leaderboard-podium" aria-label="Top three players">
+            {entries.slice(0, 3).map((entry, index) => (
+              <li key={entry.id} className="podium-place" data-rank={index + 1}>
+                <span className="podium-rank">#{index + 1}</span>
+                <span className="leaderboard-name">{entry.username}</span>
+                <span>{entry.score.toLocaleString()} pts</span>
+              </li>
             ))}
-          </tbody>
-        </table>
+          </ol>
+
+          {entries.length > 3 && (
+            <ol className="leaderboard-standings" start={4} aria-label="Remaining top ten players">
+              {entries.slice(3, 10).map((entry, index) => (
+                <li key={entry.id}>
+                  <span>{index + 4}th</span>
+                  <span className="leaderboard-name">{entry.username}</span>
+                  <span>{entry.score.toLocaleString()} pts</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </>
       )}
-    </div>
+    </section>
   );
 }
 

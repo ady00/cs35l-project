@@ -14,6 +14,7 @@ router.get('/', requireAuth, async (req, res) => {
 
     // 1. Today's daily score
     let todaysDailyScore = null;
+    let todaysDailyTime = null;
     let dailyLocId = null;
 
     if (pano) {
@@ -30,7 +31,7 @@ router.get('/', requireAuth, async (req, res) => {
 
         const { data: dailyGame, error: dailyErr } = await supabase
           .from('games')
-          .select('score')
+          .select('score, time_ms')
           .eq('user_id', userId)
           .eq('status', 'completed')
           .eq('play_date', date)
@@ -40,13 +41,14 @@ router.get('/', requireAuth, async (req, res) => {
 
         if (dailyErr) throw dailyErr;
         todaysDailyScore = dailyGame ? dailyGame.score : null;
+        todaysDailyTime = dailyGame ? dailyGame.time_ms : null;
       }
     }
 
     // 2. Highest score
     const { data: bestPractice, error: practiceErr } = await supabase
       .from('games')
-      .select('score')
+      .select('score, time_ms')
       .eq('user_id', userId)
       .eq('status', 'completed')
       .not('score', 'is', null)
@@ -59,6 +61,8 @@ router.get('/', requireAuth, async (req, res) => {
     res.json({
       highestScore: bestPractice ? bestPractice.score : null,
       todaysDailyScore,
+      highestScoreTime: bestPractice ? bestPractice.time_ms : null,
+      todaysDailyTime,
     });
   } catch (err) {
     console.error('Profile error:', err);

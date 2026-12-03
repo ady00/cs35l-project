@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from "react-router-dom";
 
 const Signup = () => {
@@ -12,7 +12,7 @@ const Signup = () => {
         e.preventDefault();
         try {
 
-            const response = await fetch("http://localhost:3001/api/auth/signup", {
+            const response = await fetch("/api/auth/signup", {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ username, pw: password }),
@@ -35,51 +35,48 @@ const Signup = () => {
     }
 
     const errors = [];
-    if (! /^.{8,}$/.test(password)) errors.push("Not 8 characters long!");
-    if (! /[A-Z]/.test(password)) errors.push("Requires at least one uppercase character!");
+    if (!/^.{8,}$/.test(password)) errors.push('Not 8 characters long!');
+    if (!/[A-Z]/.test(password)) errors.push('Requires at least one uppercase character!');
 
     const isValid = errors.length === 0;
+    const showPasswordErrors = password.length > 0 && !isValid;
     
     return (
-        <div style={{ maxWidth: '400px', margin: '50px auto', padding: '20px', border: '1px solid #ccc' }}>
-            <h2 id="signup-heading">Signup</h2>
+        <section className="auth-section auth-section--signup">
+            <h2 id="signup-heading">Create an account</h2>
             <form onSubmit={signup} aria-labelledby="signup-heading">
-                <div style={{ marginBottom: '10px' }}>
-                <label htmlFor="signup-username">Username:</label>
-                <input 
-                    id="signup-username"
-                    type="text" 
-                    value={username} 
-                    onChange={(e) => setUsername(e.target.value)} 
-                    required 
-                    style={{ width: '100%', padding: '8px', marginTop: '5px' }}
-                />
+                <div className="auth-field">
+                    <label htmlFor="signup-username">Username</label>
+                    <input
+                        id="signup-username"
+                        type="text"
+                        autoComplete="username"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        required
+                    />
                 </div>
-                <div style={{ marginBottom: '15px' }}>
-                <label htmlFor="signup-password">Password:</label>
-                <input 
-                    id="signup-password"
-                    type="password" 
-                    value={password} 
-                    onChange={(e) => setPassword(e.target.value)} 
-                    required 
-                    style={{ width: '100%', padding: '8px', marginTop: '5px' }}
-                />
-                {password.length > 0 && errors.length > 0 && (
-                    <div>
-                        <p>Errors with this:</p>
-                        <ul style={{ color: 'red', fontSize: '14px' }}>
-                            {errors.map(item => <li key={item}>{item}</li>)}
+                <div className="auth-field">
+                    <label htmlFor="signup-password">Password</label>
+                    <input
+                        id="signup-password"
+                        type="password"
+                        autoComplete="new-password"
+                        aria-describedby={showPasswordErrors ? 'signup-password-errors' : undefined}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                    />
+                    {showPasswordErrors && (
+                        <ul id="signup-password-errors" className="text-xs">
+                            {errors.map((error) => <li key={error}>{error}</li>)}
                         </ul>
-                    </div>
-                )}
+                    )}
                 </div>
-                <button disabled={!isValid} type="submit" style={{ width: '100%', padding: '10px', background: '#007BFF', color: '#fff', border: 'none' }}>
-                Create an Account
-                </button>
+                <button disabled={!isValid} type="submit">Create account</button>
             </form>
-            {message && <p role="status">{message}</p>}
-        </div>
+            {message && <p className="auth-status" role="status">{message}</p>}
+        </section>
     )
 }
 
