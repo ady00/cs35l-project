@@ -40,11 +40,12 @@ function Login() {
 
     return (
         <div style={{ maxWidth: '400px', margin: '50px auto', padding: '20px', border: '1px solid #ccc' }}>
-            <h2>Login</h2>
-            <form onSubmit={handleSubmit}>
+            <h2 id="login-heading">Login</h2>
+            <form onSubmit={handleSubmit} aria-labelledby="login-heading">
                 <div style={{ marginBottom: '10px' }}>
-                <label>Username:</label>
+                <label htmlFor="login-username">Username:</label>
                 <input 
+                    id="login-username"
                     type="text" 
                     value={username} 
                     onChange={(e) => setUsername(e.target.value)} 
@@ -53,8 +54,9 @@ function Login() {
                 />
                 </div>
                 <div style={{ marginBottom: '15px' }}>
-                <label>Password:</label>
+                <label htmlFor="login-password">Password:</label>
                 <input 
+                    id="login-password"
                     type="password" 
                     value={password} 
                     onChange={(e) => setPassword(e.target.value)} 

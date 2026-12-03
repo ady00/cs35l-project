@@ -13,26 +13,16 @@ router.get('/leaderboard/:username', requireAuth, async (req, res) => {
 
     try{
         const {data, error} = await supabase
-        .from('users')
-        .select('id, username')
-        .ilike('username', username.trim())
-        .maybeSingle(); 
+            .from('users')
+            .select('id, username')
+            .ilike('username', username.trim())
+            .maybeSingle(); 
 
         if(error) throw error; 
         if(!data) return res.status(404).send('Username does not exist'); 
 
-        // once the game/scores table exists, query it with data.id
-        const { data: scoreRow, error: scoreError } = await supabase
-             .from('scores')
-             .select('score')
-             .eq('user_id', data.id)
-             .maybeSingle();
 
-        if (scoreError) throw scoreError;
-
-        //need game table/data for id.score to be implemented (null for now)
-        res.status(200).json({ message: `User: ${data.username}`, username: data.username, score: null});
-
+        res.status(200).json({ username: data.username });
     }catch (error) {
         console.error(error); 
         res.status(500).json({error: "Server error during serach"}); 
