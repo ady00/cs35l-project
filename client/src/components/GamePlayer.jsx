@@ -29,11 +29,13 @@ const GamePlayer = () => {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [copyStatus, setCopyStatus] = useState('');
   const [mode, setMode] = useState(null);  // practice, daily, or set to nothing
 
 
   const start = async (newMode) => {
     setError('')
+    setCopyStatus('');
     setLoading(true)
     try {
       let url = "";
@@ -62,6 +64,7 @@ const GamePlayer = () => {
     setGuess(null);
     setResult(null);
     setError('');
+    setCopyStatus('');
   }
 
   const submitGuess = async () => {
@@ -81,6 +84,18 @@ const GamePlayer = () => {
       setError(err.message);
     } finally {
       setLoading(false);
+    }
+  }
+
+  const copyDailyResult = async () => {
+    const distanceMeters = Math.round(result.distanceKm * 1000);
+    const shareText = `UCLAGuessr Daily Challenge: ${result.score} points | ${distanceMeters} m away. Play at UCLAGuessr!`;
+
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setCopyStatus('Result copied!');
+    } catch {
+      setCopyStatus('Could not copy the result.');
     }
   }
 
@@ -128,6 +143,8 @@ const GamePlayer = () => {
               {mode === 'daily' ? (
                 <>
                   <p>That's today's challenge done. Come back tomorrow!</p>
+                  <button type="button" onClick={copyDailyResult}>Copy daily result</button>
+                  <p role="status">{copyStatus}</p>
                   <button onClick={() => start('practice')} disabled={loading}>Practice instead</button>
                 </>
               ) : (
