@@ -3,6 +3,7 @@ const express = require('express');
 const router = express.Router();
 const { requireAuth } = require('../middleware/requireAuth');
 const { supabase } = require('../supabase');
+const { calculateGuessResult } = require('../utils/gameScoring');
 
 const mapBounds = {
   "type": "FeatureCollection",
@@ -135,14 +136,6 @@ const mapBounds = {
       }
     }
   ]
-}
-
-function haversineKm(a, b) {
-  const R = 6371, rad = d => d * Math.PI / 180;
-  const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
-  const h = Math.sin(dLat / 2) ** 2 +
-            Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(h));
 }
 
 async function findPano({ lat, lng }, radius = 50) {
@@ -330,8 +323,7 @@ router.post('/:id/guess', requireAuth, async (req, res) => {
     if (game.status !== 'in_progress') return res.status(400).send('Game already finished');
 
     const actual = game.locations;
-    const distanceKm = haversineKm(actual, { lat, lng });
-    const score = Math.round(5000 * Math.exp(-(distanceKm * 1000) / 150)); // campus scale
+    const { distanceKm, score } = calculateGuessResult(actual, { lat, lng });
 
     const { error: uErr } = await supabase.from('games').update({
       guess_lat: lat, guess_lng: lng, distance_km: distanceKm, score,
