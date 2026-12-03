@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from "react-router-dom";
 
 function Login() {
@@ -39,37 +39,35 @@ function Login() {
     };
 
     return (
-        <div style={{ maxWidth: '400px', margin: '50px auto', padding: '20px', border: '1px solid #ccc' }}>
-            <h2 id="login-heading">Login</h2>
+        <section className="auth-section">
+            <h2 id="login-heading">Sign in</h2>
             <form onSubmit={handleSubmit} aria-labelledby="login-heading">
-                <div style={{ marginBottom: '10px' }}>
-                <label htmlFor="login-username">Username:</label>
-                <input 
-                    id="login-username"
-                    type="text" 
-                    value={username} 
-                    onChange={(e) => setUsername(e.target.value)} 
-                    required 
-                    style={{ width: '100%', padding: '8px', marginTop: '5px' }}
-                />
+                <div className="auth-field">
+                    <label htmlFor="login-username">Username</label>
+                    <input
+                        id="login-username"
+                        type="text"
+                        autoComplete="username"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        required
+                    />
                 </div>
-                <div style={{ marginBottom: '15px' }}>
-                <label htmlFor="login-password">Password:</label>
-                <input 
-                    id="login-password"
-                    type="password" 
-                    value={password} 
-                    onChange={(e) => setPassword(e.target.value)} 
-                    required 
-                    style={{ width: '100%', padding: '8px', marginTop: '5px' }}
-                />
+                <div className="auth-field">
+                    <label htmlFor="login-password">Password</label>
+                    <input
+                        id="login-password"
+                        type="password"
+                        autoComplete="current-password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                    />
                 </div>
-                <button type="submit" style={{ width: '100%', padding: '10px', background: '#007BFF', color: '#fff', border: 'none' }}>
-                Sign In
-                </button>
+                <button type="submit">Sign in</button>
             </form>
-            {message && <p role="status">{message}</p>}
-        </div>
+            {message && <p className="auth-status" role="status">{message}</p>}
+        </section>
     );
 }
 
