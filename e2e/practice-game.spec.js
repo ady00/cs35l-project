@@ -64,7 +64,7 @@ async function mockPracticeApi(page) {
   return () => submittedGuess;
 }
 
-test('starts a practice game and submits a map guess', async ({ page }) => {
+test('completes a practice game and displays its score and distance', async ({ page }) => {
   const getSubmittedGuess = await mockPracticeApi(page);
   const mapsApiResponse = page.waitForResponse(
     response =>
@@ -93,6 +93,7 @@ test('starts a practice game and submits a map guess', async ({ page }) => {
   await submitGuess.click();
 
   await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();
+  await expect(page.getByText('42 m away: 4123 points', { exact: true })).toBeVisible();
   expect(getSubmittedGuess()).toEqual({
     lat: expect.any(Number),
     lng: expect.any(Number),
