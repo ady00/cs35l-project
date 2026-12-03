@@ -16,10 +16,10 @@ function ProfilePage() {
     const loadProfile = async () => {
       try {
         const [meRes, profileRes] = await Promise.all([
-          fetch('http://localhost:3001/api/auth/me', {
+          fetch('/api/auth/me', {
             credentials: 'include',
           }),
-          fetch('http://localhost:3001/api/profile', {
+          fetch('/api/profile', {
             credentials: 'include',
           }),
         ]);

@@ -12,10 +12,13 @@ const searchRouter = require('./routes/search');
 console.log("are we loaded? ", Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY))
 
 const app = express();
-app.use(cors({
-  origin: 'http://localhost:5173',
-  credentials: true,
-}));
+// ponytail: prod serves client from the same origin, so CORS is only needed in dev
+if (process.env.NODE_ENV !== 'production') {
+  app.use(cors({
+    origin: 'http://localhost:5173',
+    credentials: true,
+  }));
+}
 app.use(express.json());
 app.use(cookieParser());
 
@@ -43,6 +46,12 @@ app.use("/api/games", gameRouter);
 app.use("/api/profile", profileRouter);
 
 
-app.listen(3001, () => {
-    console.log("now listening on port 3001");
+// serve the built React app; non-API routes fall through to index.html for React Router
+const clientDist = require('path').join(__dirname, '..', 'client', 'dist');
+app.use(express.static(clientDist));
+app.get('/{*splat}', (req, res) => res.sendFile(require('path').join(clientDist, 'index.html')));
+
+const PORT = process.env.PORT || 3001;
+app.listen(PORT, () => {
+    console.log(`now listening on port ${PORT}`);
 });

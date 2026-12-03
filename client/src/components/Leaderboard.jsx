@@ -8,7 +8,7 @@ function Leaderboard() {
   useEffect(() => {
     const fetchLeaderboard = async () => {
       try {
-        const res = await fetch('http://localhost:3001/api/leaderboard', {
+        const res = await fetch('/api/leaderboard', {
           credentials: 'include',
         });
         if (!res.ok) throw new Error('Failed to fetch leaderboard');

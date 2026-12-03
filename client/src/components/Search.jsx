@@ -7,7 +7,7 @@ function Search() {
   const [userStatus, setUserStatus] = useState(null); //holds status of if user exists
 
   useEffect(() => {
-    fetch('http://localhost:3001/api/leaderboard')
+    fetch('/api/leaderboard')
       .then(res => res.json())
       .then(data => setData(data));
   }, []);
@@ -30,7 +30,7 @@ function Search() {
     try {
       const res = await fetch(
         // encodeURIComponent keeps special characters from breaking the URL
-        `http://localhost:3001/api/leaderboard/${encodeURIComponent(query)}`,
+        `/api/leaderboard/${encodeURIComponent(query)}`,
         { credentials: 'include' } // Sends the session cookie (route uses requireAuth)
       );
 

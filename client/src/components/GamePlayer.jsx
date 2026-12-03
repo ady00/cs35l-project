@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { APIProvider, Map, AdvancedMarker, useMap, useMapsLibrary } from '@vis.gl/react-google-maps'
 
 const UCLA_CENTER = { lat: 34.0708, lng: -118.4465 };
-const API = 'http://localhost:3001/api/games';
+const API = '/api/games';
 const UCLA_BOUNDS = { north: 34.079, south: 34.063, east: -118.436, west: -118.457 };
 
 function StreetView({ panoId }) {
