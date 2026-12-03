@@ -42,11 +42,12 @@ const Signup = () => {
     
     return (
         <div style={{ maxWidth: '400px', margin: '50px auto', padding: '20px', border: '1px solid #ccc' }}>
-            <h2>Signup</h2>
-            <form onSubmit={signup}>
+            <h2 id="signup-heading">Signup</h2>
+            <form onSubmit={signup} aria-labelledby="signup-heading">
                 <div style={{ marginBottom: '10px' }}>
-                <label>Username:</label>
+                <label htmlFor="signup-username">Username:</label>
                 <input 
+                    id="signup-username"
                     type="text" 
                     value={username} 
                     onChange={(e) => setUsername(e.target.value)} 
@@ -55,8 +56,9 @@ const Signup = () => {
                 />
                 </div>
                 <div style={{ marginBottom: '15px' }}>
-                <label>Password:</label>
+                <label htmlFor="signup-password">Password:</label>
                 <input 
+                    id="signup-password"
                     type="password" 
                     value={password} 
                     onChange={(e) => setPassword(e.target.value)} 
