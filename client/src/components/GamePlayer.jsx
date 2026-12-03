@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { APIProvider, Map, AdvancedMarker, useMap, useMapsLibrary } from '@vis.gl/react-google-maps'
+import { APIProvider, Map, AdvancedMarker, useMapsLibrary } from '@vis.gl/react-google-maps'
 
 const UCLA_CENTER = { lat: 34.0708, lng: -118.4465 };
-const API = '/api/games';
+const API = 'http://localhost:3001/api/games';
 const UCLA_BOUNDS = { north: 34.079, south: 34.063, east: -118.436, west: -118.457 };
 
 function StreetView({ panoId }) {
@@ -20,35 +20,6 @@ function StreetView({ panoId }) {
   }, [sv, panoId])
 
   return <div ref={ref} style={{ width: '100%', height: 450 }} />
-}
-
-function GuessMapPin({ position, kind, label }) {
-  return (
-    <AdvancedMarker position={position} title={label} zIndex={kind === 'actual' ? 2 : 1}>
-      <div className={`guess-map-pin guess-map-pin--${kind}`}>
-        <span className="guess-map-pin-label">{label}</span>
-      </div>
-    </AdvancedMarker>
-  );
-}
-
-function FitGuessResult({ guess, actual }) {
-  const map = useMap();
-
-  useEffect(() => {
-    if (!map) return;
-
-    // Leave room for the labels even when both positions are very close.
-    const margin = 0.0002;
-    map.fitBounds({
-      north: Math.max(guess.lat, actual.lat) + margin,
-      south: Math.min(guess.lat, actual.lat) - margin,
-      east: Math.max(guess.lng, actual.lng) + margin,
-      west: Math.min(guess.lng, actual.lng) - margin,
-    }, 48);
-  }, [map, guess, actual]);
-
-  return null;
 }
 
 
@@ -146,27 +117,27 @@ const GamePlayer = () => {
           <h2>{mode === 'daily' ? 'Daily Challenge' : 'Practice'}</h2>
           <StreetView panoId={game.panoId} />
 
-          <Map
-            key={game.gameId}
-            className="guess-map"
-            mapId="DEMO_MAP_ID"
-            defaultCenter={UCLA_CENTER}
-            defaultZoom={15}
-            restriction={{ latLngBounds: UCLA_BOUNDS }}
-            disableDefaultUI
-            clickableIcons={false}
-            onClick={e => {
-              if (!result && !loading) setGuess(e.detail.latLng);
-            }}
+          <div
+            role="group"
+            aria-label="Guess map"
+            style={{ width: '100%', maxWidth: 500, margin: '0 auto' }}
           >
-            {guess && <GuessMapPin position={guess} kind="guess" label="Your guess" />}
-            {result && (
-              <>
-                <GuessMapPin position={result.actual} kind="actual" label="Actual location" />
-                <FitGuessResult guess={guess} actual={result.actual} />
-              </>
-            )}
-          </Map>
+            <Map
+              style={{ width: '100%', height: 300 }}
+              mapId="DEMO_MAP_ID"
+              defaultCenter={UCLA_CENTER}
+              defaultZoom={15}
+              restriction={{ latLngBounds: UCLA_BOUNDS }}
+              disableDefaultUI
+              clickableIcons={false}
+              onClick={e => {
+                if (!result) setGuess(e.detail.latLng)
+              }}
+            >
+              {guess && <AdvancedMarker position={guess} />}
+              {result && <AdvancedMarker position={result.actual} />}
+            </Map>
+          </div>
 
           {!result ? (
             <button onClick={submitGuess} disabled={!guess || loading}>

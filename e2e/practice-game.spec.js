@@ -11,22 +11,26 @@ async function mockPracticeApi(page) {
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   };
 
+  await page.route('**/api/auth/**', async (route) => {
+    const { pathname } = new URL(route.request().url());
+    if (pathname === '/api/auth/me') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ id: 'test-user', username: 'practice-player' }),
+      });
+      return;
+    }
+
+    await route.fulfill({ status: 404 });
+  });
+
   await page.route(`${apiOrigin}/api/**`, async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
 
     if (request.method() === 'OPTIONS') {
       await route.fulfill({ status: 204, headers: corsHeaders });
-      return;
-    }
-
-    if (request.method() === 'GET' && pathname === '/api/auth/me') {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        headers: corsHeaders,
-        body: JSON.stringify({ id: 'test-user', username: 'practice-player' }),
-      });
       return;
     }
 
@@ -75,8 +79,9 @@ test('completes a practice game and displays its score and distance', async ({ p
   await mapsApiResponse;
 
   await expect(
-    page.getByRole('heading', { name: 'Welcome to UCLAGuessr practice-player!' }),
+    page.getByRole('heading', { name: 'Welcome to UCLAGuessr', exact: true }),
   ).toBeVisible();
+  await expect(page.getByText('Hi, practice-player!', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Practice' }).click();
 
   await expect(page.getByRole('heading', { name: 'Practice', exact: true })).toBeVisible();
