@@ -29,11 +29,13 @@ const GamePlayer = () => {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [copyStatus, setCopyStatus] = useState('');
   const [mode, setMode] = useState(null);  // practice, daily, or set to nothing
 
 
   const start = async (newMode) => {
     setError('')
+    setCopyStatus('');
     setLoading(true)
     try {
       let url = "";
@@ -62,6 +64,7 @@ const GamePlayer = () => {
     setGuess(null);
     setResult(null);
     setError('');
+    setCopyStatus('');
   }
 
   const submitGuess = async () => {
@@ -84,6 +87,18 @@ const GamePlayer = () => {
     }
   }
 
+  const copyDailyResult = async () => {
+    const distanceMeters = Math.round(result.distanceKm * 1000);
+    const shareText = `UCLAGuessr Daily Challenge: ${result.score} points | ${distanceMeters} m away. Play at UCLAGuessr!`;
+
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setCopyStatus('Result copied!');
+    } catch {
+      setCopyStatus('Could not copy the result.');
+    }
+  }
+
   return (
     <APIProvider apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}>
       {!game ? (
@@ -102,27 +117,21 @@ const GamePlayer = () => {
           <h2>{mode === 'daily' ? 'Daily Challenge' : 'Practice'}</h2>
           <StreetView panoId={game.panoId} />
 
-          <div
-            role="group"
-            aria-label="Guess map"
-            style={{ width: '100%', maxWidth: 500, margin: '0 auto' }}
+          <Map
+            style={{ width: '100%', maxWidth: 500, height: 300 }}
+            mapId="DEMO_MAP_ID"
+            defaultCenter={UCLA_CENTER}
+            defaultZoom={15}
+            restriction={{ latLngBounds: UCLA_BOUNDS }}
+            disableDefaultUI
+            clickableIcons={false}
+            onClick={e => {
+              if (!result) setGuess(e.detail.latLng)
+            }}
           >
-            <Map
-              style={{ width: '100%', height: 300 }}
-              mapId="DEMO_MAP_ID"
-              defaultCenter={UCLA_CENTER}
-              defaultZoom={15}
-              restriction={{ latLngBounds: UCLA_BOUNDS }}
-              disableDefaultUI
-              clickableIcons={false}
-              onClick={e => {
-                if (!result) setGuess(e.detail.latLng)
-              }}
-            >
-              {guess && <AdvancedMarker position={guess} />}
-              {result && <AdvancedMarker position={result.actual} />}
-            </Map>
-          </div>
+            {guess && <AdvancedMarker position={guess} />}
+            {result && <AdvancedMarker position={result.actual} />}
+          </Map>
 
           {!result ? (
             <button onClick={submitGuess} disabled={!guess || loading}>
@@ -134,6 +143,8 @@ const GamePlayer = () => {
               {mode === 'daily' ? (
                 <>
                   <p>That's today's challenge done. Come back tomorrow!</p>
+                  <button type="button" onClick={copyDailyResult}>Copy daily result</button>
+                  <p role="status">{copyStatus}</p>
                   <button onClick={() => start('practice')} disabled={loading}>Practice instead</button>
                 </>
               ) : (
