@@ -1,3 +1,54 @@
+.guess-map {
+  width: 100%;
+  max-width: 500px;
+  height: 300px;
+  margin: 1rem auto;
+}
+
+.guess-map-pin {
+  --pin-color: #1d4ed8;
+  --pin-size: 20px;
+  position: relative;
+  width: var(--pin-size);
+  height: calc(var(--pin-size) * 1.2);
+}
+
+.guess-map-pin::before {
+  content: '';
+  display: block;
+  width: var(--pin-size);
+  height: var(--pin-size);
+  background: var(--pin-color);
+  border: 2px solid white;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+}
+
+.guess-map-pin--actual {
+  --pin-color: #047857;
+  --pin-size: 16px;
+}
+
+.guess-map-pin-label {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: white;
+  color: #1f2937;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.guess-map-pin--actual .guess-map-pin-label {
+  top: calc(100% + 4px);
+  bottom: auto;
+}
+
 .home-page {
   padding: 2rem clamp(1rem, 4vw, 2rem);
 }
