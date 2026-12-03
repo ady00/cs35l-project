@@ -19,6 +19,10 @@ const Signup = () => {
                 credentials: 'include',
             });
 
+            if (response.status === 409) {
+                setMessage(await response.text());
+                return;
+            }
             if (!response.ok) throw new Error (`Signup failed with ${response.status}`);
             const data = await response.json();
             if (!data) throw new Error(`Signup failed: Data could not be parsed into JSON.`)
