@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-const authApiUrl = 'http://localhost:3001/api/auth/**';
+const authApiUrl = '**/api/auth/**';
 
 async function mockAuthApi(page) {
   let authenticatedUser = null;
@@ -89,9 +89,9 @@ test('signup enforces the password length and uppercase requirements', async ({ 
   await mockAuthApi(page);
   await page.goto('/');
 
-  const signupForm = page.getByRole('form', { name: 'Signup' });
-  const password = signupForm.getByLabel('Password:');
-  const createAccount = signupForm.getByRole('button', { name: 'Create an Account' });
+  const signupForm = page.getByRole('form', { name: 'Create an account' });
+  const password = signupForm.getByLabel('Password');
+  const createAccount = signupForm.getByRole('button', { name: 'Create account' });
 
   await expect(createAccount).toBeDisabled();
 
@@ -112,10 +112,10 @@ test('successful signup opens the authenticated home page', async ({ page }) => 
   await page.goto('/');
 
   const username = `playwright-${Date.now()}`;
-  const signupForm = page.getByRole('form', { name: 'Signup' });
-  await signupForm.getByLabel('Username:').fill(username);
-  await signupForm.getByLabel('Password:').fill('CampusMap');
-  await signupForm.getByRole('button', { name: 'Create an Account' }).click();
+  const signupForm = page.getByRole('form', { name: 'Create an account' });
+  await signupForm.getByLabel('Username').fill(username);
+  await signupForm.getByLabel('Password').fill('CampusMap');
+  await signupForm.getByRole('button', { name: 'Create account' }).click();
 
   await expect(
     page.getByRole('heading', { name: 'Welcome to UCLAGuessr', exact: true }),
@@ -127,10 +127,10 @@ test('successful login opens the authenticated home page', async ({ page }) => {
   await mockAuthApi(page);
   await page.goto('/');
 
-  const loginForm = page.getByRole('form', { name: 'Login' });
-  await loginForm.getByLabel('Username:').fill('existing-user');
-  await loginForm.getByLabel('Password:').fill('ValidPass1');
-  await loginForm.getByRole('button', { name: 'Sign In' }).click();
+  const loginForm = page.getByRole('form', { name: 'Sign in' });
+  await loginForm.getByLabel('Username').fill('existing-user');
+  await loginForm.getByLabel('Password').fill('ValidPass1');
+  await loginForm.getByRole('button', { name: 'Sign in' }).click();
 
   await expect(
     page.getByRole('heading', { name: 'Welcome to UCLAGuessr', exact: true }),
