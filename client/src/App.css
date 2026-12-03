@@ -1,3 +1,57 @@
+.profile-page {
+  width: min(100%, 40rem);
+  margin-inline: auto;
+  padding: clamp(2rem, 6vw, 4rem) 1rem;
+  text-align: left;
+}
+
+.profile-page h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.profile-user-id {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.profile-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1.25rem;
+  margin: 2rem 0;
+}
+
+.profile-results section {
+  padding-block: 0.75rem;
+  border-block: 1px solid var(--border);
+}
+
+.profile-results h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.1rem;
+}
+
+.profile-results dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.profile-results dd {
+  color: var(--text-h);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-page button {
+  margin: 0;
+}
+
 .auth-page {
   width: min(100%, 46rem);
   margin-inline: auto;
