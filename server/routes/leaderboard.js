@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { supabase } = require('../supabase');
 const { getDailyPano, todayPT } = require('./games');
+const { sortLeaderboardGames } = require('../utils/leaderboard');
 
 // GET: Today's daily challenge leaderboard
 router.get('/', async (req, res) => {
@@ -27,13 +28,7 @@ router.get('/', async (req, res) => {
       .not('score', 'is', null);
 
     if (error) throw error;
-//first sorts by score then by time taken to guess if the score is the same
-    const sorted = data.sort((a, b) => {
-      if (b.score !== a.score) return b.score - a.score;
-      const timeA = new Date(a.guessed_at) - new Date(a.started_at);
-      const timeB = new Date(b.guessed_at) - new Date(b.started_at);
-      return timeA - timeB;
-    });
+    const sorted = sortLeaderboardGames(data);
 
     res.json(
       sorted.map((game) => ({
