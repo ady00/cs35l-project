@@ -23,11 +23,14 @@ UCLAGuessr is a UCLA geography guessing game inspired by GeoGuessr. Players expl
 
 ### Diagram 1: Component Diagram
 
-(./diagrams/uml-component-diagram.svg)
+![Component diagram](./diagrams/uml-component-diagram.svg)
+High-level component architeture showing how the React Client communicates with the Express Server and Google 
+Maps JS API, while the backend handles data with Supabase and metadata validation with the Google Street View API.
 
 ### Diagram 2: Sequence Diagram
 
-(./diagrams/uml-sequence-diagram-submitting-guess.svg)
+![Sequence diagram](./diagrams/uml-sequence-diagram-submitting-guess.svg)
+Sequence flow for submitting and scoring a guess. Interaction across the Player, React Client, Express Server, and Supabase.
 
 ## Prerequisites
 
