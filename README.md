@@ -19,7 +19,7 @@ UCLAGuessr is a UCLA geography guessing game inspired by GeoGuessr. Players expl
 - **Authentication:** Custom username/password auth with `bcrypt` and database-backed session cookies (not Supabase Auth)
 - **Testing:** Node's built-in `node:test` runner for backend unit tests and Playwright for browser end-to-end tests
 
-## Architecture
+## Architecture (if in GitHub, view in light mode for better viewing experience)
 
 ### Diagram 1: Component Diagram
 
