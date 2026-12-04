@@ -21,13 +21,13 @@ UCLAGuessr is a UCLA geography guessing game inspired by GeoGuessr. Players expl
 
 ## Architecture
 
-### Diagram 1: [Structural/Component Diagram]
+### Diagram 1: Component Diagram
 
-- Fill in later
+(./diagrams/uml-component-diagram.svg)
 
-### Diagram 2: [Behavioral/Sequence Diagram]
+### Diagram 2: Sequence Diagram
 
-- Fill in later
+(./diagrams/uml-sequence-diagram-submitting-guess.svg)
 
 ## Prerequisites
 
