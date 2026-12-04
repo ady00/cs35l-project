@@ -4,7 +4,8 @@ function Search() {
   const [data, setData] = useState([]); //all of today's players who completed the daily 
   const [searchInput, setSearchInput] = useState(''); //user input in search
   const [activeQuery, setActiveQuery] = useState(''); // actually submitted query. results only update on submit
-  const [userStatus, setUserStatus] = useState(null); //holds status of if user exists
+  const [matches, setMatches] = useState([]); //registered users matching the query, each with a score or null
+  const [searchStatus, setSearchStatus] = useState('idle'); // idle, checking, done, error 
 
   useEffect(() => {
     fetch('/api/leaderboard')
@@ -15,18 +16,12 @@ function Search() {
   const handleSearch = async (event) => {
     event.preventDefault(); // Prevents page reload on form submit
     const query = searchInput.trim();
-    setActiveQuery(searchInput.trim());
-    setUserStatus(null);  //reset any status left over from previous search
+    setActiveQuery(query); 
+    setMatches([]); 
+    setSearchStatus('idle'); //reset anything left over from a previous search 
     if(!query) return; //blank search -  nothing to look up
 
-    // If anyone on today's leaderboard matches, we can show them directly and skip server check
-    const hasMatches = data.some(item =>
-      item.username.toLowerCase().includes(query.toLowerCase())
-    );
-    if (hasMatches) return;
-
-    //no leaderboard match so ask server 
-    setUserStatus('checking');
+    setSearchStatus('checking');
     try {
       const res = await fetch(
         // encodeURIComponent keeps special characters from breaking the URL
@@ -34,11 +29,23 @@ function Search() {
         { credentials: 'include' } // Sends the session cookie (route uses requireAuth)
       );
 
-      if (res.ok) setUserStatus('not_played'); // 200: user exists, but isn't on today's leaderboard
-      else if (res.status === 404) setUserStatus('not_found'); // 404: no such username
-      else setUserStatus('error'); // 401/500/etc
+      if(!res.ok){
+        setSearchStatus('error'); //401, 500, etc
+        return;
+      }
+
+      const users = await res.json(); //[{ id, username }, ...] aka empty if no matches
+      
+      //attach today's score if user is on leaderboard, otherwise null (not played)
+      const merged = users.map(user =>{
+        const entry = data.find(item => item.username === user.username); //exact, case-sensitive
+        return { id: user.id, username: user.username, score: entry ? entry.score : null };
+      });
+
+      setMatches(merged); 
+      setSearchStatus('done'); 
     } catch {
-      setUserStatus('error'); // network failure
+      setSearchStatus('error'); // network failure
     }
 
   };
@@ -46,13 +53,9 @@ function Search() {
   const handleClear = () => {
     setSearchInput('');
     setActiveQuery('');
-    setUserStatus(null);
+    setMatches([]); 
+    setSearchStatus('idle');
   };
-
-  // filter usernames only after search has been submitted
-  const filteredData = activeQuery 
-    ? data.filter(item => item.username.toLowerCase().includes(activeQuery.toLowerCase())) 
-    : [];
 
   return (
     <div>
@@ -71,18 +74,24 @@ function Search() {
         )}
       </form>
       {activeQuery && (
-        filteredData.length > 0 ? (
-          filteredData.map(item => (
-            <p key={item.id}>{item.username}: {item.score}</p>
-          ))
-        ) : userStatus === 'checking' ? (
+        searchStatus === 'checking' ? (
           <p>Searching...</p>
-        ) : userStatus === 'not_played' ? (
-          <p>{activeQuery} has not played the daily yet.</p>
-        ) : userStatus === 'not_found' ? (
-          <p>No players found.</p>
-        ) : userStatus === 'error' ? (
+        ) : searchStatus === 'error' ? (
           <p>Something went wrong. Please try again.</p>
+        ) : searchStatus === 'done' ? (
+          matches.length > 0 ? (
+            matches.map(user => (
+              <p key = {user.id}>
+                {/* score !== null so a score of 0 still shows */}
+                {user.score !== null
+                  ? `${user.username}: ${user.score}`
+                  : `${user.username} has not played the daily yet.`
+                }
+              </p>
+            ))
+          ) : (
+            <p>No players found.</p>
+          )
         ) : null
       )}
     </div>
