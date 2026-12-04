@@ -3,9 +3,10 @@ const router = express.Router();
 const { supabase } = require('../supabase');
 const { getDailyPano, todayPT } = require('./games');
 const { sortLeaderboardGames } = require('../utils/leaderboard');
+const { requireAuth } = require('../middleware/requireAuth');
 
 // GET: Today's daily challenge leaderboard
-router.get('/', async (req, res) => {
+router.get('/', requireAuth, async (req, res) => {
   try {
     const date = todayPT();
     const pano = await getDailyPano(date);
