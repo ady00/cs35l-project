@@ -4,6 +4,7 @@ const router = express.Router();
 const { supabase } = require('../supabase');
 const { requireAuth } = require("../middleware/requireAuth");
 
+//returns every registered user whose username contains the search text 
 router.get('/leaderboard/:username', requireAuth, async (req, res) => {
     const {username} = req.params;
 
@@ -12,17 +13,18 @@ router.get('/leaderboard/:username', requireAuth, async (req, res) => {
     }
 
     try{
+        // %text% = contains match, ilike = ignore case
+        // limit keeps a short search from returning the whole table (like a single character)
         const {data, error} = await supabase
             .from('users')
             .select('id, username')
-            .ilike('username', username.trim())
-            .maybeSingle(); 
+            .ilike('username', `%${username.trim()}%`)
+            .limit(10); //10 rows
 
         if(error) throw error; 
-        if(!data) return res.status(404).send('Username does not exist'); 
 
 
-        res.status(200).json({ username: data.username });
+        res.status(200).json(data); // 200 with a list, could be empty, not 404, when nobody matches
     }catch (error) {
         console.error(error); 
         res.status(500).json({error: "Server error during serach"}); 
