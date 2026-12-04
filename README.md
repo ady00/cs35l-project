@@ -1,3 +1,4 @@
+
 # UCLAGuessr
 
 UCLAGuessr is a UCLA geography guessing game inspired by GeoGuessr. Players explore a Google Street View panorama around campus, drop a pin on the map to make a guess, and submit their coordinates. The backend calculates the distance and score, and the app displays the results.
@@ -24,10 +25,13 @@ UCLAGuessr is a UCLA geography guessing game inspired by GeoGuessr. Players expl
 ### Diagram 1: Component Diagram
 
 (./diagrams/uml-component-diagram.svg)
+<img width="590" height="130" alt="Screenshot 2026-12-03 230929" src="https://github.com/user-attachments/assets/49a62be1-892b-4b7a-8f70-a8b1dac78490" />
+
 
 ### Diagram 2: Sequence Diagram
 
 (./diagrams/uml-sequence-diagram-submitting-guess.svg)
+<img width="595" height="357" alt="Screenshot 2026-12-03 230942" src="https://github.com/user-attachments/assets/043ffaa0-b387-4bec-9493-ae0710757b87" />
 
 ## Prerequisites
 
