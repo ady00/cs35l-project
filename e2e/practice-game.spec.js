@@ -93,10 +93,14 @@ test('completes a practice game and displays its score and distance', async ({ p
 
   const submitGuess = page.getByRole('button', { name: 'Guess', exact: true });
   await expect(submitGuess).toBeEnabled();
+  await expect(page.getByText('Your guess', { exact: true })).toBeVisible();
+  await expect(page.getByText('Actual location', { exact: true })).toHaveCount(0);
   await submitGuess.click();
 
   await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();
   await expect(page.getByText('42 m away: 4123 points', { exact: true })).toBeVisible();
+  await expect(page.getByText('Your guess', { exact: true })).toBeVisible();
+  await expect(page.getByText('Actual location', { exact: true })).toBeVisible();
   expect(getSubmittedGuess()).toEqual({
     lat: expect.any(Number),
     lng: expect.any(Number),
