@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { APIProvider, Map, AdvancedMarker, useMapsLibrary } from '@vis.gl/react-google-maps'
+import { APIProvider, Map, AdvancedMarker, useMap, useMapsLibrary } from '@vis.gl/react-google-maps'
 
 const UCLA_CENTER = { lat: 34.0708, lng: -118.4465 };
 const API = '/api/games';
@@ -22,6 +22,34 @@ function StreetView({ panoId }) {
   return <div ref={ref} style={{ width: '100%', height: 450 }} />
 }
 
+
+function GuessMapPin({ position, kind, label }) {
+  return (
+    <AdvancedMarker position={position} title={label} zIndex={kind === 'actual' ? 2 : 1}>
+      <div className={`guess-map-pin guess-map-pin--${kind}`}>
+        <span className="guess-map-pin-label">{label}</span>
+      </div>
+    </AdvancedMarker>
+  );
+}
+
+function FitGuessResult({ guess, actual }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!map) return;
+
+    const margin = 0.0002;
+    map.fitBounds({
+      north: Math.max(guess.lat, actual.lat) + margin,
+      south: Math.min(guess.lat, actual.lat) - margin,
+      east: Math.max(guess.lng, actual.lng) + margin,
+      west: Math.min(guess.lng, actual.lng) - margin,
+    }, 48);
+  }, [map, guess, actual]);
+
+  return null;
+}
 
 const GamePlayer = () => {
   const [game, setGame] = useState(null);
@@ -120,10 +148,10 @@ const GamePlayer = () => {
           <div
             role="group"
             aria-label="Guess map"
-            style={{ width: '100%', maxWidth: 500, margin: '0 auto' }}
+            className="guess-map"
           >
             <Map
-              style={{ width: '100%', height: 300 }}
+              key={game.gameId}
               mapId="DEMO_MAP_ID"
               defaultCenter={UCLA_CENTER}
               defaultZoom={15}
@@ -131,11 +159,16 @@ const GamePlayer = () => {
               disableDefaultUI
               clickableIcons={false}
               onClick={e => {
-                if (!result) setGuess(e.detail.latLng)
+                if (!result && !loading) setGuess(e.detail.latLng);
               }}
             >
-              {guess && <AdvancedMarker position={guess} />}
-              {result && <AdvancedMarker position={result.actual} />}
+              {guess && <GuessMapPin position={guess} kind="guess" label="Your guess" />}
+              {result && (
+                <>
+                  <GuessMapPin position={result.actual} kind="actual" label="Actual location" />
+                  <FitGuessResult guess={guess} actual={result.actual} />
+                </>
+              )}
             </Map>
           </div>
 
