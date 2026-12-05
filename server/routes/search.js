@@ -27,7 +27,7 @@ router.get('/leaderboard/:username', requireAuth, async (req, res) => {
         res.status(200).json(data); // 200 with a list, could be empty, not 404, when nobody matches
     }catch (error) {
         console.error(error); 
-        res.status(500).json({error: "Server error during serach"}); 
+        res.status(500).json({error: "Server error during search"}); 
     }
 
 });
