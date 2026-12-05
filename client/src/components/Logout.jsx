@@ -1,45 +1,39 @@
-import React, {useState, useEffect} from 'react'
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-const Logout = (username) => {
-
-    const [message, setMessage] = useState("");
+const Logout = () => {
+    const [message, setMessage] = useState('');
     const navigate = useNavigate();
 
-    const onLogout = async (e) => {
-        e.preventDefault();
-
+    const onLogout = async () => {
         try {
             const response = await fetch('/api/auth/logout', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ username }),
-                credentials: 'include'
+                credentials: 'include',
             });
+
             if (!response.ok) {
                 const details = await response.text();
-                throw new Error(`Login failed (${response.status}): ${details}`);
+                throw new Error(`Logout failed (${response.status}): ${details}`);
             }
 
-            const data = await response.json();
-            if (!data) throw new Error(`parsing data to JSON failed!`);
-
-            setMessage("logged you out successfully! lilbro");
-            navigate("/");
+            await response.json();
+            setMessage('Logged out successfully.');
+            navigate('/');
         } catch (err) {
-            setMessage("Error logging out: " + err.message);
+            setMessage(`Error logging out: ${err.message}`);
         }
-    }
+    };
 
     return (
         <div>
-            <button onClick={onLogout}> Log Out</button>
+            <button type="button" onClick={onLogout}>Log Out</button>
+            {message && <p role="status">{message}</p>}
         </div>
     );
-}
+};
 
 export default Logout;
-
 
 /*
 router.post('/logout', async (req, res) => {
