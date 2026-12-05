@@ -81,7 +81,9 @@ router.post('/signup', async (req, res) => {
             .select('id, username')
             .single();
 
-        if (error?.code === '23505') return res.status(400).send("username already taken lil bro.");
+        if (error?.code === '23505') {
+            return res.status(409).send('username already taken. please choose another one.');
+        }
         if (error) throw error; // general error case
 
         await startSession(res, data.id);
